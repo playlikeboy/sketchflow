@@ -6,10 +6,22 @@ import { BrandMark } from "@/components/brand-mark";
 import { StateMark, type WorkState } from "@/components/state-mark";
 import { Button } from "@/components/ui/button";
 import { GITHUB_TOKEN_SETUP_URL } from "@/lib/github-token";
+import { BASE_OPEN_GRAPH, baseTwitter } from "@/lib/seo";
 
 export const metadata: Metadata = {
 	title: "Help",
 	description: "How Sketchflow saves your sketches and notes to your own GitHub repository.",
+	alternates: { canonical: "/help" },
+	openGraph: {
+		...BASE_OPEN_GRAPH,
+		url: "/help",
+		title: "Sketchflow help",
+		description: "How Sketchflow saves your sketches and notes to your own GitHub repository.",
+	},
+	twitter: baseTwitter(
+		"Sketchflow help",
+		"How Sketchflow saves your sketches and notes to your own GitHub repository.",
+	),
 };
 
 const topics = [

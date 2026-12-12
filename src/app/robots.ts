@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
 		rules: {
 			userAgent: "*",
 			allow: "/",
-			disallow: ["/api/", "/sign-in"],
+			disallow: ["/api/", "/sign-in", "/embed/"],
 		},
 		sitemap: `${SKETCHFLOW_APP_URL}/sitemap.xml`,
 	};

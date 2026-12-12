@@ -3,6 +3,7 @@ import { ThemeProvider } from "next-themes";
 import { PwaRegister } from "@/components/pwa-register";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SKETCHFLOW_APP_URL } from "@/lib/config";
+import { BASE_OPEN_GRAPH, baseTwitter } from "@/lib/seo";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
 import "./globals.css";
@@ -30,32 +31,18 @@ export const metadata: Metadata = {
   authors: [{ name: "Sketchflow" }],
   creator: "Sketchflow",
   publisher: "Sketchflow",
-  alternates: {
-    canonical: "/",
-  },
+  // Canonical and og:url belong to each page: set in the layout they would claim every route,
+  // share pages included, is the home page.
   openGraph: {
-    type: "website",
-    url: "/",
-    siteName: "Sketchflow",
+    ...BASE_OPEN_GRAPH,
     title: "Sketchflow - GitHub-native visual workspace",
     description:
       "A canvas and a notes editor that save to a GitHub repository you own, as plain files.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Sketchflow GitHub-native visual workspace",
-      },
-    ],
   },
-  twitter: {
-    card: "summary",
-    title: "Sketchflow - GitHub-native visual workspace",
-    description:
-      "A canvas and a notes editor that save to a GitHub repository you own, as plain files.",
-    images: ["/og-image.png"],
-  },
+  twitter: baseTwitter(
+    "Sketchflow - GitHub-native visual workspace",
+    "Sketchflow is a canvas with a notes editor beside it. Every save is a Git commit to a GitHub repository you own.",
+  ),
   robots: {
     index: true,
     follow: true,

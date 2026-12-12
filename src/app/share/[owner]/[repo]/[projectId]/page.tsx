@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { PublicSketchViewer } from "@/components/public-sketch-viewer";
 import { TitleBlock, TitleBlockRow } from "@/components/title-block";
 import { Button } from "@/components/ui/button";
+import { BASE_OPEN_GRAPH, baseTwitter } from "@/lib/seo";
 import { loadPublicProjectView } from "@/server/public-github";
 
 type PageProps = {
@@ -23,9 +24,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 	}
 
 	const title = view.project?.title || projectId;
+	const description = `${title} — a public Sketchflow project from ${owner}/${repo}.`;
+	const path = `/share/${owner}/${repo}/${projectId}`;
 	return {
 		title,
-		description: `${title} — a public Sketchflow project from ${owner}/${repo}.`,
+		description,
+		alternates: { canonical: path },
+		openGraph: { ...BASE_OPEN_GRAPH, url: path, title, description },
+		twitter: baseTwitter(title, description),
 	};
 }
 

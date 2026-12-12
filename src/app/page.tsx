@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Pencil } from "lucide-react";
 
@@ -7,6 +8,8 @@ import { ContourField, SheetDemo } from "@/components/home/sheet-demo";
 import { StateMark } from "@/components/state-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { SKETCHFLOW_APP_URL } from "@/lib/config";
+import { BASE_OPEN_GRAPH } from "@/lib/seo";
 import { SIGN_IN_PATH } from "@/lib/return-path";
 
 const REPO_URL = "https://github.com/playlikeboy/sketchflow";
@@ -113,6 +116,63 @@ const questions = [
 	},
 ];
 
+export const metadata: Metadata = {
+	alternates: { canonical: "/" },
+	openGraph: { ...BASE_OPEN_GRAPH, url: "/" },
+};
+
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "Organization",
+			"@id": `${SKETCHFLOW_APP_URL}/#organization`,
+			name: "Sketchflow",
+			url: SKETCHFLOW_APP_URL,
+			logo: `${SKETCHFLOW_APP_URL}/logo.png`,
+			sameAs: [REPO_URL],
+		},
+		{
+			"@type": "WebSite",
+			"@id": `${SKETCHFLOW_APP_URL}/#website`,
+			url: SKETCHFLOW_APP_URL,
+			name: "Sketchflow",
+			description:
+				"A canvas with a notes editor beside it, saving every snapshot as a commit to a GitHub repository you own.",
+			inLanguage: "en",
+			publisher: { "@id": `${SKETCHFLOW_APP_URL}/#organization` },
+		},
+		{
+			"@type": "SoftwareApplication",
+			"@id": `${SKETCHFLOW_APP_URL}/#app`,
+			name: "Sketchflow",
+			url: SKETCHFLOW_APP_URL,
+			applicationCategory: "DesignApplication",
+			applicationSubCategory: "Diagramming and notes",
+			operatingSystem: "Web",
+			description:
+				"Draw system diagrams in Excalidraw, write the notes beside them, and save the sketch, the notes and the project record to your own repository in one commit.",
+			isAccessibleForFree: true,
+			offers: {
+				"@type": "Offer",
+				price: "0",
+				priceCurrency: "USD",
+			},
+			license: "https://opensource.org/license/mit",
+			sameAs: [REPO_URL],
+		},
+		{
+			"@type": "FAQPage",
+			"@id": `${SKETCHFLOW_APP_URL}/#questions`,
+			mainEntity: questions.map((item) => ({
+				"@type": "Question",
+				name: item.q,
+				acceptedAnswer: { "@type": "Answer", text: item.a },
+			})),
+		},
+	],
+};
+
 const footerColumns: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
 	{
 		title: "Product",
@@ -145,6 +205,11 @@ export default function Home() {
 	return (
 		<>
 			<AuthRedirect />
+
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+			/>
 
 			<a
 				href="#main"
