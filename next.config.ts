@@ -14,6 +14,7 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "*.vercel.run"],
 	compress: true,
 	async redirects() {
 		// Sign-in pages of the previous auth provider lived under /handler; old links and
