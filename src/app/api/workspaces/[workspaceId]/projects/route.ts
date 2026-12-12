@@ -40,6 +40,7 @@ async function publicGithubFetch(url: string) {
 			signal: controller.signal,
 			headers: {
 				Accept: "application/vnd.github+json",
+				"User-Agent": "Sketchflow",
 				"X-GitHub-Api-Version": GITHUB_REST_API_VERSION,
 			},
 		});
@@ -239,7 +240,19 @@ async function readPublicWorkspaceProjects(input: {
 		repo: input.workspace.repoName,
 		ref: input.workspace.defaultBranch,
 	};
-	const metadataFile = await readPublicOptionalJson({ ...base, path: PROJECTS_METADATA_PATH });
+	const [metadataFile, remoteHeadSha] = await Promise.all([
+		readPublicOptionalJson({ ...base, path: PROJECTS_METADATA_PATH }),
+		getPublicBranchHeadSha(input.workspace.repoOwner, input.workspace.repoName, input.workspace.defaultBranch).catch(() => null),
+	]);
+
+	// The database SHA only tracks commits made through Sketchflow. Public repositories can
+	// also change directly on GitHub, so never use that stale pointer as the next sync's head.
+	// When the anonymous lookup is unavailable, the caller retries with the signed-in token.
+	if (!remoteHeadSha) {
+		throw new GithubApiError("Public GitHub branch head could not be read", 502);
+	}
+
+	const latestCommitSha = remoteHeadSha;
 	const metadata = normalizeProjectsMetadata(metadataFile?.json);
 	const projectsById = new Map<string, WorkspaceProject>();
 
@@ -249,19 +262,14 @@ async function readPublicWorkspaceProjects(input: {
 
 	if (projectsById.size > 0) {
 		return {
-			latestCommitSha: input.workspace.latestCommitSha,
+			latestCommitSha,
 			metadataPresent: Boolean(metadataFile),
 			metadata,
 			projects: [...projectsById.values()].sort((a, b) => a.title.localeCompare(b.title)),
 		};
 	}
 
-	const [latestCommitSha, projectFolders] = await Promise.all([
-		getPublicBranchHeadSha(input.workspace.repoOwner, input.workspace.repoName, input.workspace.defaultBranch).catch(
-			() => input.workspace.latestCommitSha,
-		),
-		listPublicProjectFolders(base).catch(() => []),
-	]);
+	const projectFolders = await listPublicProjectFolders(base).catch(() => []);
 	const projectFiles = await Promise.all(
 		projectFolders.map(async (projectId) => ({
 			projectId,

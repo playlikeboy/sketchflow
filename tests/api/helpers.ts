@@ -122,7 +122,7 @@ export function installMocks() {
 
 	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
-		if (url.hostname !== "api.github.com") {
+		if (url.hostname !== "api.github.com" && url.hostname !== "raw.githubusercontent.com") {
 			throw new Error(`Unexpected outbound request to ${url.hostname}`);
 		}
 		const method = init?.method ?? "GET";
