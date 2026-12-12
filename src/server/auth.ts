@@ -81,7 +81,21 @@ async function resolveAppUserId(githubUserId: string) {
 	return userId;
 }
 
+// An instance deployed without GitHub OAuth credentials still works as a guest-only app, so
+// "who is signed in" answers "nobody" instead of failing every session check with a 500.
+export function isAuthConfigured() {
+	return Boolean(
+		getOptionalEnv("BETTER_AUTH_SECRET") &&
+			getOptionalEnv("GITHUB_CLIENT_ID") &&
+			getOptionalEnv("GITHUB_CLIENT_SECRET"),
+	);
+}
+
 export async function getOptionalUser(): Promise<SketchflowUser | null> {
+	if (!isAuthConfigured()) {
+		return null;
+	}
+
 	const identity = await getAuth().api.getGithubIdentity({ headers: await headers() });
 
 	if (!identity) {
