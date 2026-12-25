@@ -140,6 +140,37 @@ export function post(path: string, body: unknown, headers: Record<string, string
 	});
 }
 
+/**
+ * A GitHub that serves repository files and accepts commits. `read` returns a file's text at a
+ * ref, or undefined for a 404. It answers the contents API and raw.githubusercontent.com alike.
+ */
+export function githubWithFiles(read: (path: string, ref: string, repo: string) => string | undefined) {
+	const accept = githubAcceptingCommits();
+	return (method: string, path: string) => {
+		const url = new URL(path, "https://api.github.com");
+		const contents = /^\/repos\/([^/]+\/[^/]+)\/contents\/(.+)$/.exec(url.pathname);
+		const raw = /^\/(?!repos\/)([^/]+\/[^/]+)\/([^/]+)\/(projects\/.+)$/.exec(url.pathname);
+		if (method !== "GET" || (!contents && !raw)) return accept(method, path);
+
+		const [repo, ref, file] = contents ? [contents[1], url.searchParams.get("ref") ?? "", contents[2]] : [raw![1], raw![2], raw![3]];
+		const text = read(decodeURIComponent(file), ref, repo);
+		if (text === undefined) return json({ message: "Not Found" }, 404);
+		if (raw) return new Response(text);
+		return json({ type: "file", encoding: "base64", path: file, sha: "s", html_url: "", download_url: "", content: Buffer.from(text).toString("base64") });
+	};
+}
+
+/** Requests that would change the repository. */
+export const commitRequests = () => state.github.filter((call) => call.method !== "GET");
+
+/** The files in the last commit, by path. */
+export function committedFiles() {
+	const tree = state.github.findLast((call) => call.method === "POST" && call.path.endsWith("/git/trees"))?.body as
+		| { tree: { path: string; content: string }[] }
+		| undefined;
+	return Object.fromEntries((tree?.tree ?? []).map((entry) => [entry.path, entry.content]));
+}
+
 /** A GitHub that accepts a commit on `main` at the given head. */
 export function githubAcceptingCommits(headSha = "a".repeat(40)) {
 	return (method: string, path: string) => {

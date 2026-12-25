@@ -20,6 +20,7 @@ import {
 	getGithubTreeRecursive,
 	jsDelivrBaseUrl,
 	listGithubDirectory,
+	parseRepoJson,
 	readGithubFileText,
 	validateGithubPathSegment,
 } from "@/server/github";
@@ -64,7 +65,7 @@ async function readOptionalJson(input: {
 		const file = await readGithubFileText(input);
 		return {
 			file,
-			json: JSON.parse(file.content) as unknown,
+			json: parseRepoJson(file.content, file.path),
 		};
 	} catch (error) {
 		if (error instanceof GithubApiError && error.status === 404) {
@@ -127,7 +128,7 @@ async function readPublicOptionalJson(input: {
 
 	return {
 		file: null,
-		json: (await response.json()) as unknown,
+		json: parseRepoJson(await response.text(), input.path),
 	};
 }
 
